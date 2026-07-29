@@ -1,0 +1,63 @@
+-- โหลด Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้าง หน้าต่าง UI Main Window
+local Window = Rayfield:CreateWindow({
+   Name = "Farm Script",
+   LoadingTitle = "Loading Script...",
+   LoadingSubtitle = "by Cobalt",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   Discord = {
+      Enabled = false,
+   },
+   KeySystem = false
+})
+
+-- สร้าง แถบ เมนู (Tab)
+local MainTab = Window:CreateTab("Auto Farm", 4483362458) -- ใช้ ไอคอน พื้นฐาน
+
+-- ตัวแปร สำหรับ ควบคุม ลูป ปิด-เปิด
+local autoBuy = false
+
+-- สร้าง ปุ่ม Toggle
+local Toggle = MainTab:CreateToggle({
+   Name = "Auto Buy Magic Mushroom Seed",
+   CurrentValue = false,
+   Flag = "AutoBuyMushroom",
+   Callback = function(Value)
+       autoBuy = Value
+       
+       -- โค้ด ลูป ทำงาน เมื่อ เปิด Toggle
+       if autoBuy then
+           task.spawn(function()
+               local ReplicatedStorage = game:GetService("ReplicatedStorage")
+               local Event = ReplicatedStorage:WaitForChild("BuySeedRequest", 5)
+               
+               if not Event then
+                   Rayfield:Notify({
+                       Title = "Error",
+                       Content = "ไม่พบ BuySeedRequest ใน ReplicatedStorage",
+                       Duration = 3,
+                       Image = 4483362458,
+                   })
+                   return
+               end
+
+               while autoBuy do
+                   Event:FireServer("Magic Mushroom Seed", 0)
+                   task.wait(0.5) -- ปรับ หน่วง เวลา การ ส่ง ได้ ตาม ต้องการ (วินาที)
+               end
+           end)
+       end
+   end,
+})
+
+-- แจ้งเตือนเมื่อรันสคริปต์เสร็จ
+Rayfield:Notify({
+   Title = "Script Loaded!",
+   Content = "ระบบ พร้อม ใช้งาน แล้ว",
+   Duration = 3,
+   Image = 4483362458,
+})
